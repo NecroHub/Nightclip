@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <meta name="theme-color" content="#080808"/>
+  <title>NightClips</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; background: #080808; color: #e0e0e0; font-family: 'Inter', sans-serif; font-size: 15px; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+
+    /* NAV */
+    .nav { position: sticky; top: 0; z-index: 100; background: #080808; border-bottom: 1px solid #161616; padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .nav-brand { display: flex; align-items: center; gap: 9px; text-decoration: none; color: #fff; font-weight: 800; font-size: 1.1rem; letter-spacing: -.02em; cursor: pointer; }
+    .nav-brand img { width: 30px; height: 30px; border-radius: 7px; }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .nav-user { display: flex; align-items: center; gap: 8px; background: #111; border: 1px solid #1e1e1e; border-radius: 20px; padding: 4px 12px 4px 4px; cursor: pointer; }
+    .nav-avatar { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: #222; }
+    .nav-avatar-ph { width: 26px; height: 26px; border-radius: 50%; background: #1e1e1e; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #555; }
+    .nav-username { font-size: .82em; font-weight: 600; color: #aaa; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn { display: inline-flex; align-items: center; gap: 7px; background: #111; border: 1px solid #1e1e1e; color: #999; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: .84em; font-family: inherit; text-decoration: none; transition: all .18s; white-space: nowrap; }
+    .btn:hover { background: #181818; color: #ddd; border-color: #2a2a2a; }
+    .btn-primary { background: #1a1a1a; border-color: #2a2a2a; color: #ddd; }
+    .btn-primary:hover { background: #222; color: #fff; }
+    .btn-danger { background: #130a0a; border-color: #2a1010; color: #663333; }
+    .btn-danger:hover { background: #1a0c0c; color: #cc4444; border-color: #3a1515; }
+    .btn-active { background: #0c180c; border-color: #183018; color: #5a9a5a; }
+
+    /* PAGES */
+    .page { display: none; }
+    .page.active { display: block; }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 60px; }
+
+    /* AUTH */
+    .auth-wrap { min-height: 90vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; }
+    .auth-logo { width: 64px; height: 64px; border-radius: 14px; margin-bottom: 4px; }
+    .auth-wrap h1 { margin: 0 0 4px; font-size: 1.8rem; font-weight: 800; color: #fff; letter-spacing: -.02em; }
+    .auth-sub { color: #333; font-size: .88em; margin: 0 0 8px; }
+    .auth-wrap input { width: 100%; max-width: 300px; padding: 12px 14px; background: #111; border: 1px solid #222; border-radius: 10px; color: #eee; font-size: 15px; font-family: inherit; transition: border-color .2s; }
+    .auth-wrap input:focus { outline: none; border-color: #3a3a3a; }
+    .auth-wrap input::placeholder { color: #444; }
+    .auth-wrap .btn { width: 100%; max-width: 300px; justify-content: center; padding: 12px; font-size: 15px; }
+    .auth-err { color: #e05555; font-size: .88em; min-height: 18px; margin: 0; max-width: 300px; text-align: center; }
+    .auth-switch { color: #444; font-size: .85em; cursor: pointer; }
+    .auth-switch span { color: #777; text-decoration: underline; }
+
+    /* GALLERY */
+    .search-bar { width: 100%; padding: 11px 16px 11px 42px; background: #0e0e0e; border: 1px solid #1a1a1a; border-radius: 10px; color: #eee; font-size: .92em; font-family: inherit; margin-bottom: 18px; transition: border-color .2s; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23444' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='M21 21l-4.35-4.35'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 14px center; }
+    .search-bar::placeholder { color: #3a3a3a; }
+    .search-bar:focus { outline: none; border-color: #2e2e2e; }
+    .user-results { background: #0e0e0e; border: 1px solid #1a1a1a; border-radius: 10px; margin-bottom: 16px; overflow: hidden; display: none; }
+    .user-results-label { font-size: .72em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #333; padding: 10px 14px 6px; }
+    .user-result-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; transition: background .15s; }
+    .user-result-item:hover { background: #111; }
+    .user-result-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #1a1a1a; }
+    .user-result-ph { width: 30px; height: 30px; border-radius: 50%; background: #161616; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #555; border: 1px solid #222; }
+    .user-result-name { flex: 1; font-weight: 600; font-size: .9em; color: #ccc; }
+
+    /* GRID */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .card { background: #0e0e0e; border: 1px solid #181818; padding: 8px; border-radius: 12px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s, transform .2s; overflow: hidden; }
+    .card:hover { border-color: #252525; transform: translateY(-2px); }
+    .card-link { display: block; text-decoration: none; border-radius: 8px; overflow: hidden; position: relative; cursor: pointer; }
+    .card-thumb { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; background: #111; border-radius: 8px; transition: opacity .2s; }
+    .card-link:hover .card-thumb { opacity: .8; }
+    .card-thumb-ph { width: 100%; aspect-ratio: 16/9; background: #0d0d0d; border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 1px solid #181818; }
+    .card-hover-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; z-index: 2; pointer-events: none; }
+    .card-row { display: flex; align-items: flex-start; gap: 9px; padding: 0 2px 2px; }
+    .card-avatar { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; background: #1a1a1a; border: 1px solid #222; flex-shrink: 0; cursor: pointer; }
+    .card-avatar-ph { width: 30px; height: 30px; border-radius: 50%; background: #161616; border: 1px solid #222; display: flex; align-items: center; justify-content: center; font-size: 11px; color: #444; flex-shrink: 0; cursor: pointer; }
+    .card-text { flex: 1; min-width: 0; }
+    .card-title { font-weight: 600; font-size: .9em; margin: 0; color: #e0e0e0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; cursor: pointer; }
+    .card-uploader { display: flex; align-items: center; gap: 4px; margin-top: 3px; cursor: pointer; }
+    .card-uploader-name { font-size: .76em; color: #555; font-weight: 500; }
+    .card-views { font-size: .74em; color: #3a3a3a; font-weight: 600; margin: -4px 2px 2px; }
+    .card-actions { display: flex; gap: 6px; }
+    .card-actions .btn { flex: 1; justify-content: center; font-size: .78em; padding: 6px 8px; }
+
+    /* BADGE */
+    .badge-img { width: 16px; height: 16px; object-fit: contain; opacity: .85; }
+
+    /* PAGINATION */
+    .pagination { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 28px; }
+    .pagination-controls { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+    .page-btn { background: #101010; color: #555; border: 1px solid #1a1a1a; padding: 7px 12px; border-radius: 7px; cursor: pointer; font-size: .84em; font-weight: 600; font-family: inherit; transition: all .15s; min-width: 34px; text-align: center; }
+    .page-btn:hover:not(:disabled) { background: #161616; color: #ccc; border-color: #252525; }
+    .page-btn.active { background: #1a1a1a; color: #eee; border-color: #2a2a2a; }
+    .page-btn:disabled { opacity: .25; cursor: default; }
+    .page-label { color: #333; font-size: .76em; }
+
+    /* WATCH PAGE */
+    .watch-layout { display: grid; grid-template-columns: 1fr 320px; gap: 24px; max-width: 1280px; margin: 0 auto; padding: 24px 20px 60px; }
+    .watch-player-wrap { width: 100%; background: #000; border-radius: 12px; overflow: hidden; aspect-ratio: 16/9; border: 1px solid #181818; }
+    .watch-video { width: 100%; height: 100%; display: block; }
+    .watch-img { width: 100%; border-radius: 12px; display: block; max-height: 70vh; object-fit: contain; background: #000; }
+    .watch-info { padding: 14px 0; border-bottom: 1px solid #161616; margin-bottom: 20px; }
+    .watch-title { font-size: 1.2rem; font-weight: 700; margin: 0 0 6px; color: #fff; line-height: 1.4; }
+    .watch-views { font-size: .78em; color: #444; font-weight: 600; margin: 0 0 12px; }
+    .watch-desc { font-size: .9em; color: #666; line-height: 1.6; margin: 0 0 14px; white-space: pre-wrap; word-break: break-word; background: #0e0e0e; border: 1px solid #181818; border-radius: 9px; padding: 12px 14px; }
+    .watch-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .watch-uploader { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; color: inherit; }
+    .watch-uploader:hover { opacity: .8; }
+    .watch-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #1a1a1a; border: 1px solid #222; }
+    .watch-avatar-ph { width: 34px; height: 34px; border-radius: 50%; background: #161616; border: 1px solid #222; display: flex; align-items: center; justify-content: center; color: #444; font-size: 13px; }
+    .watch-username { font-size: .9em; color: #bbb; font-weight: 600; }
+    .watch-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .react-btn { display: inline-flex; align-items: center; gap: 7px; background: #111; border: 1px solid #1e1e1e; color: #999; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: .84em; font-family: inherit; transition: all .18s; }
+    .react-btn:hover { background: #181818; color: #ddd; border-color: #2a2a2a; }
+    .react-btn.active { background: #1a1a1a; border-color: #303030; color: #fff; }
+    .react-btn:disabled { opacity: .4; cursor: default; }
+
+    /* COMMENTS */
+    .comments-section { margin-top: 4px; }
+    .comments-heading { font-size: .88rem; font-weight: 700; color: #555; margin: 0 0 14px; text-transform: uppercase; letter-spacing: .07em; }
+    .comment-form { background: #0e0e0e; border: 1px solid #181818; border-radius: 12px; padding: 14px; margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .comment-input { width: 100%; background: transparent; border: none; border-bottom: 1px solid #1e1e1e; color: #eee; padding: 6px 2px 10px; font-size: .9em; font-family: inherit; resize: none; min-height: 48px; outline: none; }
+    .comment-input:focus { border-bottom-color: #333; }
+    .comment-input::placeholder { color: #333; }
+    .comment-form-footer { display: flex; justify-content: flex-end; }
+    .comment-list { display: flex; flex-direction: column; gap: 10px; }
+    .comment-item { display: flex; gap: 10px; }
+    .comment-av { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #161616; border: 1px solid #222; flex-shrink: 0; margin-top: 1px; }
+    .comment-av-ph { width: 28px; height: 28px; border-radius: 50%; background: #161616; border: 1px solid #222; display: flex; align-items: center; justify-content: center; color: #3a3a3a; font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+    .comment-body { flex: 1; background: #0e0e0e; border: 1px solid #181818; border-radius: 10px; padding: 10px 13px; }
+    .comment-author { font-size: .78em; font-weight: 700; color: #555; margin: 0 0 5px; text-transform: uppercase; letter-spacing: .04em; }
+    .comment-text { font-size: .9em; color: #ccc; margin: 0; word-break: break-word; white-space: pre-wrap; line-height: 1.5; }
+    .comment-del { background: none; border: none; color: #2e2e2e; cursor: pointer; font-size: .74em; font-family: inherit; font-weight: 600; padding: 4px 0 0; margin-top: 6px; display: block; transition: color .2s; text-transform: uppercase; letter-spacing: .04em; }
+    .comment-del:hover { color: #666; }
+
+    /* SIDEBAR */
+    .watch-sidebar { display: flex; flex-direction: column; }
+    .sidebar-heading { font-size: .75rem; font-weight: 700; color: #444; margin: 0 0 12px; text-transform: uppercase; letter-spacing: .08em; }
+    .rec-list { display: flex; flex-direction: column; gap: 8px; }
+    .rec-card { display: flex; gap: 10px; cursor: pointer; border-radius: 10px; padding: 7px; background: #0e0e0e; border: 1px solid #181818; transition: border-color .18s, transform .18s; text-decoration: none; color: inherit; }
+    .rec-card:hover { border-color: #252525; transform: translateY(-1px); }
+    .rec-thumb { width: 110px; min-width: 110px; height: 62px; border-radius: 6px; object-fit: cover; background: #000; flex-shrink: 0; }
+    .rec-thumb-ph { width: 110px; min-width: 110px; height: 62px; border-radius: 6px; background: #111; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .rec-info { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; }
+    .rec-title { font-size: .84em; font-weight: 600; color: #ccc; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+    .rec-username { font-size: .74em; color: #444; font-weight: 500; margin: 0; }
+
+    /* CHANNEL */
+    .channel-header { display: flex; gap: 16px; align-items: flex-start; padding: 18px; background: #0e0e0e; border: 1px solid #181818; border-radius: 14px; margin-bottom: 24px; }
+    .chan-avatar { width: 72px; height: 72px; border-radius: 50%; object-fit: cover; border: 1px solid #2a2a2a; background: #1a1a1a; flex-shrink: 0; }
+    .chan-avatar-ph { width: 72px; height: 72px; border-radius: 50%; border: 1px dashed #2a2a2a; display: flex; align-items: center; justify-content: center; color: #333; font-size: 26px; background: #0b0b0b; flex-shrink: 0; }
+    .chan-info { flex: 1; min-width: 0; }
+    .chan-name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .chan-name { margin: 0; font-size: 1.35rem; font-weight: 800; color: #fff; letter-spacing: -.02em; }
+    .chan-desc { margin: 6px 0 0; color: #555; font-size: .9em; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+    .chan-bottom { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    .chan-stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat { background: #0a0a0a; border: 1px solid #161616; padding: 10px 14px; border-radius: 10px; min-width: 100px; }
+    .stat-num { display: block; font-weight: 800; color: #fff; font-size: 1.05rem; }
+    .stat-lbl { display: block; font-size: .72rem; color: #444; margin-top: 2px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+    .chan-watch-wrap { display: flex; align-items: center; gap: 10px; }
+    .watcher-count { font-size: .76em; color: #3a3a3a; font-weight: 600; }
+    .section { margin-top: 28px; }
+    .section-heading { font-size: .75rem; color: #444; text-transform: uppercase; letter-spacing: .08em; margin: 0 0 12px; font-weight: 800; }
+
+    /* PROFILE */
+    .profile-card { background: #0e0e0e; border: 1px solid #181818; padding: 24px; border-radius: 14px; max-width: 480px; display: flex; flex-direction: column; gap: 18px; }
+    .profile-avatar-wrap { display: flex; justify-content: center; padding-top: 4px; }
+    .profile-avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 2px solid #222; }
+    .profile-avatar-ph { width: 88px; height: 88px; border-radius: 50%; background: #111; border: 2px dashed #222; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; color: #2a2a2a; }
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-label { font-size: .8em; font-weight: 600; color: #555; text-transform: uppercase; letter-spacing: .06em; }
+    .input-field { padding: 11px 13px; background: #0a0a0a; border: 1px solid #1e1e1e; border-radius: 9px; color: #eee; font-size: .95em; font-family: inherit; transition: border-color .2s; width: 100%; }
+    .input-field:focus { outline: none; border-color: #2e2e2e; }
+    .input-field::placeholder { color: #333; }
+    textarea.input-field { resize: vertical; min-height: 80px; }
+    .file-row { display: flex; align-items: center; gap: 10px; }
+    .file-name { color: #3a3a3a; font-size: .82em; font-style: italic; }
+    .upload-progress { width: 100%; height: 4px; background: #111; border-radius: 99px; overflow: hidden; }
+    .upload-bar { height: 100%; background: #3a8a3a; transition: width .3s; border-radius: 99px; width: 0%; }
+    .msg { font-size: .85em; min-height: 18px; margin: 0; }
+    .msg-ok  { color: #4a9a4a; }
+    .msg-err { color: #cc4444; }
+    .danger-zone { border-top: 1px solid #1a1a1a; padding-top: 16px; display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+    .danger-label { font-size: .75em; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: #2a2a2a; margin: 0 0 2px; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 999; display: none; align-items: center; justify-content: center; padding: 20px; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: #0e0e0e; border: 1px solid #1e1e1e; border-radius: 16px; padding: 28px 24px; max-width: 380px; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+    .modal h2 { margin: 0; font-size: 1.1rem; color: #eee; }
+    .modal p { margin: 0; font-size: .88em; color: #555; line-height: 1.6; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 4px; }
+    .modal-actions .btn { flex: 1; justify-content: center; }
+    .empty { color: #333; font-size: .88em; margin: 0; }
+
+    /* UPLOAD CARD */
+    .upload-card { background: #0e0e0e; border: 1px solid #181818; padding: 22px; border-radius: 14px; max-width: 520px; display: flex; flex-direction: column; gap: 16px; }
+    .type-toggle { display: flex; gap: 6px; background: #0a0a0a; border: 1px solid #1a1a1a; border-radius: 10px; padding: 4px; width: fit-content; }
+    .type-btn { display: inline-flex; align-items: center; gap: 7px; background: transparent; border: none; color: #444; padding: 8px 16px; border-radius: 7px; cursor: pointer; font-size: .85em; font-weight: 600; font-family: inherit; transition: all .18s; }
+    .type-btn.active { background: #1c1c1c; color: #ddd; border: 1px solid #272727; }
+
+    /* TABS */
+    .tabs { display: flex; gap: 4px; margin-bottom: 22px; background: #0e0e0e; border: 1px solid #1a1a1a; border-radius: 12px; padding: 5px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn { flex-shrink: 0; display: inline-flex; align-items: center; gap: 7px; background: transparent; color: #555; border: none; padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: .85em; font-family: inherit; transition: all .18s; white-space: nowrap; }
+    .tab-btn:hover { background: #161616; color: #bbb; }
+    .tab-btn.active { background: #1e1e1e; color: #fff; border: 1px solid #2a2a2a; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* BANNER */
+    .banner { display: none; justify-content: space-between; align-items: center; background: #111; border: 1px solid #1e1e1e; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; color: #ccc; font-weight: 600; font-size: .88em; }
+    .banner.show { display: flex; }
+
+    @media (max-width: 900px) {
+      .watch-layout { grid-template-columns: 1fr; padding: 12px 12px 48px; }
+      .watch-sidebar { margin-top: 24px; border-top: 1px solid #161616; padding-top: 18px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 14px 12px 48px; }
+      .grid { grid-template-columns: 1fr; }
+      .channel-header { flex-wrap: wrap; }
+      .profile-card { max-width: 100%; }
+      .upload-card { max-width: 100%; }
+      .tab-btn span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand" onclick="navigate('/')">
+    <img src="/icon.png" onerror="this.style.display='none'" alt="">
+    NightClips
+  </div>
+  <div class="nav-right" id="navRight"></div>
+</nav>
+
+<!-- PAGES -->
+<div id="page-home"    class="page"></div>
+<div id="page-watch"   class="page"></div>
+<div id="page-channel" class="page"></div>
+<div id="page-dashboard" class="page"></div>
+<div id="page-auth"    class="page"></div>
+
+<!-- DELETE MODAL -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h2>Delete account?</h2>
+    <p>This permanently deletes your account and all your uploads. Cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn">Yes, delete everything</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────────
+let currentUser = null;
+let _currentPage = "";
+
+// ─── API ───────────────────────────────────────────────────────────────────
+async function api(method, url, body, isFormData) {
+  const opts = { method, credentials: "include" };
+  if (body && !isFormData) { opts.headers = { "Content-Type": "application/json" }; opts.body = JSON.stringify(body); }
+  if (isFormData) opts.body = body;
+  const r = await fetch(url, opts);
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || "Request failed");
+  return data;
+}
+const GET  = (u)       => api("GET",    u);
+const POST = (u, b, f) => api("POST",   u, b, f);
+const DEL  = (u)       => api("DELETE", u);
+const PATCH= (u, b, f) => api("PATCH",  u, b, f);
+
+// ─── HELPERS ───────────────────────────────────────────────────────────────
+function avatarUrl(pic) { return pic ? `/uploads/${pic}` : null; }
+function thumbUrl(path)  { return path ? `/uploads/${path}` : null; }
+
+function makeAvatar(pic, username, cls = "card-avatar") {
+  if (pic) {
+    const img = document.createElement("img");
+    img.src = avatarUrl(pic); img.className = cls; img.alt = "";
+    return img;
+  }
+  const div = document.createElement("div");
+  div.className = cls.replace("card-avatar","card-avatar-ph").replace("chan-avatar","chan-avatar-ph")
+    .replace("watch-avatar","watch-avatar-ph").replace("comment-av","comment-av-ph");
+  div.textContent = (username||"?")[0].toUpperCase();
+  return div;
+}
+
+function esc(s) { const d = document.createElement("div"); d.textContent = s; return d.innerHTML; }
+
+const WATCHER_BADGES = [
+  { min: 1000000, img: "https://iili.io/Cn6SkHG.png", alt: "1M" },
+  { min: 500000,  img: "https://iili.io/Cn6SOSs.png", alt: "500k" },
+  { min: 100000,  img: "https://iili.io/Cn6SvRf.png", alt: "100k" },
+  { min: 10000,   img: "https://iili.io/qjDTvbR.png", alt: "10k" },
+  { min: 1000,    img: "https://iili.io/qjDTOJa.png", alt: "1k" },
+  { min: 100,     img: "https://iili.io/qjDTSxp.png", alt: "100" },
+];
+const CREATOR_BADGE = { img: "https://iili.io/Cn6Xwp1.webp", alt: "Creator" };
+
+function getBadge(username, count, override) {
+  if (username === "NightClipsOfficial") return CREATOR_BADGE;
+  const eff = override ?? count;
+  return WATCHER_BADGES.find(b => eff >= b.min) || null;
+}
+
+function makeBadge(badge) {
+  const img = document.createElement("img");
+  img.src = badge.img; img.alt = badge.alt; img.title = badge.alt;
+  img.className = "badge-img"; return img;
+}
+
+function formatNum(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1).replace(/\.0$/,"") + "M";
+  if (n >= 1000)    return (n/1000).toFixed(1).replace(/\.0$/,"") + "k";
+  return String(n);
+}
+
+// ─── NAV ───────────────────────────────────────────────────────────────────
+function renderNav() {
+  const el = document.getElementById("navRight");
+  el.innerHTML = "";
+  if (currentUser) {
+    const wrap = document.createElement("div");
+    wrap.className = "nav-user";
+    wrap.onclick = () => navigate("/dashboard");
+    const av = currentUser.profile_pic
+      ? Object.assign(document.createElement("img"), { src: avatarUrl(currentUser.profile_pic), className: "nav-avatar" })
+      : Object.assign(document.createElement("div"), { className: "nav-avatar-ph", textContent: currentUser.username[0].toUpperCase() });
+    const name = Object.assign(document.createElement("span"), { className: "nav-username", textContent: currentUser.username });
+    wrap.append(av, name); el.appendChild(wrap);
+  } else {
+    const btn = Object.assign(document.createElement("button"), { className: "btn btn-primary", textContent: "Log in" });
+    btn.onclick = () => navigate("/auth");
+    el.appendChild(btn);
+  }
+}
+
+// ─── ROUTER ────────────────────────────────────────────────────────────────
+function navigate(path, pushState = true) {
+  if (pushState) history.pushState({}, "", path);
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const parts = path.split("?")[0].split("/").filter(Boolean);
+  const params = Object.fromEntries(new URLSearchParams(path.split("?")[1] || ""));
+
+  _currentPage = parts[0] || "home";
+  const pageEl = document.getElementById("page-" + (_currentPage || "home")) || document.getElementById("page-home");
+  pageEl.classList.add("active");
+
+  if      (_currentPage === "watch")     renderWatchPage(params.id);
+  else if (_currentPage === "channel")   renderChannelPage(params.id);
+  else if (_currentPage === "dashboard") renderDashboard();
+  else if (_currentPage === "auth")      renderAuth();
+  else                                   renderHome();
+}
+
+window.addEventListener("popstate", () => navigate(location.pathname + location.search, false));
+
+// ─── HOME / GALLERY ────────────────────────────────────────────────────────
+let galleryPage = 1;
+let gallerySearch = "";
+let searchDebounce = null;
+
+async function renderHome() {
+  const el = document.getElementById("page-home");
+  el.innerHTML = `<div class="wrap">
+    <div class="banner" id="newBanner"><span>New content available</span><button class="btn" onclick="refreshGallery()">Refresh</button></div>
+    <input class="search-bar" id="searchInput" placeholder="Search videos or users…" value="${esc(gallerySearch)}">
+    <div id="userResults" class="user-results"></div>
+    <div id="galleryGrid" class="grid"></div>
+    <div id="galleryPagination" class="pagination"></div>
+  </div>`;
+  document.getElementById("searchInput").addEventListener("input", e => {
+    gallerySearch = e.target.value.trim();
+    galleryPage = 1;
+    loadGallery();
+    clearTimeout(searchDebounce);
+    searchDebounce = setTimeout(() => searchUsers(gallerySearch), 300);
+  });
+  loadGallery();
+}
+
+async function loadGallery() {
+  const params = new URLSearchParams({ page: galleryPage, limit: 12 });
+  if (gallerySearch) params.set("search", gallerySearch);
+  const { uploads, total, pages } = await GET("/api/uploads?" + params);
+  renderGalleryGrid(uploads);
+  renderPagination(pages, total);
+  document.getElementById("userResults").style.display = "none";
+}
+
+function refreshGallery() {
+  document.getElementById("newBanner").classList.remove("show");
+  loadGallery();
+}
+
+function renderGalleryGrid(uploads) {
+  const grid = document.getElementById("galleryGrid");
+  grid.innerHTML = "";
+  if (!uploads.length) { grid.innerHTML = `<p class="empty">No uploads yet.</p>`; return; }
+  uploads.forEach(u => grid.appendChild(makeCard(u, true)));
+}
+
+function makeCard(u, showDelete = false) {
+  const card  = document.createElement("div");
+  card.className = "card";
+
+  const isImage = u.file_type?.startsWith("image");
+  const link    = document.createElement("div");
+  link.className = "card-link";
+  link.onclick = () => navigate(`/watch?id=${u.id}`);
+
+  if (u.thumbnail_path) {
+    const img = Object.assign(document.createElement("img"), { src: thumbUrl(u.thumbnail_path), className: "card-thumb", alt: "" });
+    if (isImage) img.style.aspectRatio = "auto";
+    link.appendChild(img);
+  } else {
+    const ph = document.createElement("div"); ph.className = "card-thumb-ph";
+    ph.innerHTML = `<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="1.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>`;
+    link.appendChild(ph);
+  }
+
+  if (!isImage) attachHoverPreview(link, `/uploads/${u.file_path}`);
+  card.appendChild(link);
+
+  const row = document.createElement("div"); row.className = "card-row";
+  const up  = u.uploader;
+  const av  = up ? makeAvatar(up.profile_pic, up.username) : Object.assign(document.createElement("div"), { className: "card-avatar-ph", textContent: "?" });
+  if (up) av.onclick = (e) => { e.stopPropagation(); navigate(`/channel?id=${u.user_id}`); };
+  row.appendChild(av);
+
+  const text = document.createElement("div"); text.className = "card-text";
+  const title = Object.assign(document.createElement("p"), { className: "card-title", textContent: u.title });
+  title.onclick = () => navigate(`/watch?id=${u.id}`);
+  text.appendChild(title);
+  if (up) {
+    const urow = document.createElement("div"); urow.className = "card-uploader";
+    urow.onclick = () => navigate(`/channel?id=${u.user_id}`);
+    urow.appendChild(Object.assign(document.createElement("span"), { className: "card-uploader-name", textContent: up.username }));
+    text.appendChild(urow);
+  }
+  row.appendChild(text); card.appendChild(row);
+
+  const views = Object.assign(document.createElement("p"), { className: "card-views", textContent: `${u.view_count} view${u.view_count !== 1 ? "s" : ""}` });
+  card.appendChild(views);
+
+  const actions = document.createElement("div"); actions.className = "card-actions";
+  const dl = Object.assign(document.createElement("a"), { className: "btn", href: `/uploads/${u.file_path}`, download: u.file_name || "file", textContent: "Download" });
+  actions.appendChild(dl);
+  if (currentUser && currentUser.id === u.user_id) {
+    const del = Object.assign(document.createElement("button"), { className: "btn btn-danger", textContent: "Delete" });
+    del.onclick = async () => { if (!confirm(`Delete "${u.title}"?`)) return; await DEL(`/api/uploads/${u.id}`); loadGallery(); };
+    actions.appendChild(del);
+  }
+  card.appendChild(actions);
+  return card;
+}
+
+function renderPagination(pages, total) {
+  const el = document.getElementById("galleryPagination");
+  if (!el) return;
+  el.innerHTML = "";
+  if (pages <= 1) return;
+
+  const controls = document.createElement("div"); controls.className = "pagination-controls";
+  const prev = Object.assign(document.createElement("button"), { className: "page-btn", textContent: "←", disabled: galleryPage === 1 });
+  prev.onclick = () => { galleryPage--; loadGallery(); scrollTo(0,0); };
+  controls.appendChild(prev);
+
+  for (let i = 1; i <= pages; i++) {
+    if (i === 1 || i === pages || Math.abs(i - galleryPage) <= 2) {
+      const btn = Object.assign(document.createElement("button"), { className: "page-btn" + (i === galleryPage ? " active" : ""), textContent: i });
+      btn.onclick = ((p) => () => { galleryPage = p; loadGallery(); scrollTo(0,0); })(i);
+      controls.appendChild(btn);
+    }
+  }
+
+  const next = Object.assign(document.createElement("button"), { className: "page-btn", textContent: "→", disabled: galleryPage === pages });
+  next.onclick = () => { galleryPage++; loadGallery(); scrollTo(0,0); };
+  controls.appendChild(next);
+  el.appendChild(controls);
+
+  const lbl = Object.assign(document.createElement("span"), { className: "page-label", textContent: `Page ${galleryPage} of ${pages} · ${total} uploads` });
+  el.appendChild(lbl);
+}
+
+async function searchUsers(q) {
+  const el = document.getElementById("userResults");
+  if (!el) return;
+  if (!q) { el.style.display = "none"; return; }
+  const users = await GET(`/api/users?search=${encodeURIComponent(q)}`);
+  if (!users.length) { el.style.display = "none"; return; }
+  el.innerHTML = `<div class="user-results-label">Users</div>`;
+  users.slice(0, 6).forEach(u => {
+    const item = document.createElement("div"); item.className = "user-result-item";
+    item.onclick = () => navigate(`/channel?id=${u.id}`);
+    const av = u.profile_pic
+      ? Object.assign(document.createElement("img"), { src: avatarUrl(u.profile_pic), className: "user-result-avatar" })
+      : Object.assign(document.createElement("div"), { className: "user-result-ph", textContent: u.username[0].toUpperCase() });
+    const name = Object.assign(document.createElement("span"), { className: "user-result-name", textContent: u.username });
+    item.append(av, name); el.appendChild(item);
+  });
+  el.style.display = "block";
+}
+
+// ─── HOVER PREVIEW ─────────────────────────────────────────────────────────
+function attachHoverPreview(mediaLink, videoUrl) {
+  let vid = null, timer = null;
+  mediaLink.addEventListener("mouseenter", () => {
+    timer = setTimeout(() => {
+      vid = Object.assign(document.createElement("video"), { src: videoUrl, muted: true, loop: true, playsInline: true, className: "card-hover-preview" });
+      mediaLink.appendChild(vid); vid.play().catch(()=>{});
+    }, 400);
+  });
+  mediaLink.addEventListener("mouseleave", () => {
+    clearTimeout(timer); timer = null;
+    if (vid) { vid.pause(); vid.remove(); vid = null; }
+  });
+}
+
+// ─── WATCH PAGE ────────────────────────────────────────────────────────────
+async function renderWatchPage(id) {
+  const el = document.getElementById("page-watch");
+  el.innerHTML = `<div class="watch-layout"><div class="watch-main"><p style="color:#333;padding:40px 0;">Loading…</p></div><aside class="watch-sidebar"><h2 class="sidebar-heading">Recommended</h2><div id="recList" class="rec-list"></div></aside></div>`;
+
+  let upload;
+  try { upload = await GET(`/api/uploads/${id}`); }
+  catch { el.innerHTML = `<div class="wrap"><p class="empty">Video not found. <a href="#" onclick="navigate('/')">Go home</a></p></div>`; return; }
+
+  // Record view
+  POST(`/api/uploads/${id}/view`).catch(()=>{});
+
+  const isImage = upload.file_type?.startsWith("image");
+  const main = el.querySelector(".watch-main");
+
+  // Player
+  let playerHtml;
+  if (isImage) {
+    playerHtml = `<img src="/uploads/${upload.file_path}" class="watch-img" alt="${esc(upload.title)}">`;
+  } else {
+    playerHtml = `<div class="watch-player-wrap"><video class="watch-video" controls playsinline src="/uploads/${upload.file_path}"></video></div>`;
+  }
+
+  const up = upload.uploader;
+  const avatarHtml = up?.profile_pic
+    ? `<img src="${avatarUrl(up.profile_pic)}" class="watch-avatar" alt="">`
+    : `<div class="watch-avatar-ph">${esc((up?.username||"?")[0].toUpperCase())}</div>`;
+
+  main.innerHTML = `
+    ${playerHtml}
+    <div class="watch-info">
+      <h1 class="watch-title">${esc(upload.title)}</h1>
+      <p class="watch-views">${upload.view_count + 1} views</p>
+      ${upload.description ? `<p class="watch-desc">${esc(upload.description)}</p>` : ""}
+      <div class="watch-meta">
+        <div class="watch-uploader" id="watchUploader" onclick="navigate('/channel?id=${upload.user_id}')">
+          ${avatarHtml}
+          <span class="watch-username" id="watchUsername">${esc(up?.username||"Unknown")}</span>
+        </div>
+        <div class="watch-actions">
+          <button class="react-btn ${upload.my_reaction===1?'active':''}" id="likeBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>
+            <span id="likeCount">${upload.likes}</span>
+          </button>
+          <button class="react-btn ${upload.my_reaction===-1?'active':''}" id="dislikeBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17"/></svg>
+            <span id="dislikeCount">${upload.dislikes}</span>
+          </button>
+          <button class="react-btn" onclick="shareUpload()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            Share
+          </button>
+          <a class="react-btn" href="/uploads/${upload.file_path}" download="${esc(upload.file_name||'file')}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="comments-section">
+      <h2 class="comments-heading">Comments</h2>
+      <div id="commentForm" style="display:none" class="comment-form">
+        <textarea id="commentInput" class="comment-input" placeholder="Add a comment…" rows="2"></textarea>
+        <div class="comment-form-footer"><button class="btn btn-primary" id="commentSubmit">Post</button></div>
+      </div>
+      <p id="commentLoginMsg" style="display:none;color:#444;font-size:.88em;">Log in to comment.</p>
+      <div id="commentList" class="comment-list"></div>
+    </div>`;
+
+  // Badge
+  if (up) {
+    const badge = getBadge(up.username, up.watcher_count, up.watcher_override);
+    if (badge) {
+      const b = makeBadge(badge);
+      b.style.marginLeft = "6px"; b.style.verticalAlign = "middle";
+      document.getElementById("watchUsername").after(b);
+    }
+  }
+
+  // Like/dislike
+  if (!currentUser) {
+    document.getElementById("likeBtn").disabled = true;
+    document.getElementById("dislikeBtn").disabled = true;
+  } else {
+    document.getElementById("likeBtn").onclick    = () => doReact(id, 1);
+    document.getElementById("dislikeBtn").onclick = () => doReact(id, -1);
+  }
+
+  // Comments
+  if (currentUser) {
+    document.getElementById("commentForm").style.display = "flex";
+    document.getElementById("commentSubmit").onclick = () => submitComment(id);
+    document.getElementById("commentInput").addEventListener("keydown", e => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submitComment(id);
+    });
+  } else {
+    document.getElementById("commentLoginMsg").style.display = "block";
+  }
+  loadComments(id);
+
+  // Recommended
+  loadRecommended(id);
+}
+
+async function doReact(uploadId, value) {
+  const lb = document.getElementById("likeBtn");
+  const db = document.getElementById("dislikeBtn");
+  lb.disabled = db.disabled = true;
+  try {
+    const r = await POST(`/api/uploads/${uploadId}/react`, { value });
+    document.getElementById("likeCount").textContent    = r.likes;
+    document.getElementById("dislikeCount").textContent = r.dislikes;
+    lb.classList.toggle("active", r.my_reaction === 1);
+    db.classList.toggle("active", r.my_reaction === -1);
+  } catch {}
+  lb.disabled = db.disabled = false;
+}
+
+function shareUpload() {
+  const url = location.href;
+  if (navigator.share) { navigator.share({ url }).catch(()=>{}); return; }
+  navigator.clipboard.writeText(url).then(() => alert("Link copied!")).catch(() => prompt("Copy:", url));
+}
+
+async function loadComments(uploadId) {
+  const list = document.getElementById("commentList");
+  if (!list) return;
+  const comments = await GET(`/api/uploads/${uploadId}/comments`);
+  list.innerHTML = "";
+  if (!comments.length) { list.innerHTML = `<p class="empty">No comments yet.</p>`; return; }
+  comments.forEach(c => {
+    const item = document.createElement("div"); item.className = "comment-item";
+    const av = c.author?.profile_pic
+      ? Object.assign(document.createElement("img"), { src: avatarUrl(c.author.profile_pic), className: "comment-av", alt: "" })
+      : Object.assign(document.createElement("div"), { className: "comment-av-ph", textContent: (c.author?.username||"?")[0].toUpperCase() });
+    const body = document.createElement("div"); body.className = "comment-body";
+    body.innerHTML = `<p class="comment-author">${esc(c.author?.username||"Unknown")}</p><p class="comment-text">${esc(c.content)}</p>`;
+    if (currentUser && currentUser.id === c.user_id) {
+      const del = Object.assign(document.createElement("button"), { className: "comment-del", textContent: "Delete" });
+      del.onclick = async () => { await DEL(`/api/comments/${c.id}`); loadComments(uploadId); };
+      body.appendChild(del);
+    }
+    item.append(av, body); list.appendChild(item);
+  });
+}
+
+async function submitComment(uploadId) {
+  const input = document.getElementById("commentInput");
+  const content = input.value.trim();
+  if (!content) return;
+  const btn = document.getElementById("commentSubmit");
+  btn.disabled = true; btn.textContent = "Posting…";
+  try { await POST(`/api/uploads/${uploadId}/comments`, { content }); input.value = ""; loadComments(uploadId); }
+  catch (e) { alert(e.message); }
+  btn.disabled = false; btn.textContent = "Post";
+}
+
+async function loadRecommended(currentId) {
+  const list = document.getElementById("recList");
+  if (!list) return;
+  const { uploads } = await GET(`/api/uploads?limit=15`);
+  const others = uploads.filter(u => u.id !== currentId);
+  list.innerHTML = "";
+  if (!others.length) { list.innerHTML = `<p class="empty">No other videos yet.</p>`; return; }
+  others.forEach(u => {
+    const card = Object.assign(document.createElement("a"), { className: "rec-card", href: "javascript:void(0)" });
+    card.onclick = () => navigate(`/watch?id=${u.id}`);
+    const thumb = u.thumbnail_path
+      ? Object.assign(document.createElement("img"), { src: thumbUrl(u.thumbnail_path), className: "rec-thumb", alt: "" })
+      : Object.assign(document.createElement("div"), { className: "rec-thumb-ph", innerHTML: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" opacity=".3"><polygon points="5 3 19 12 5 21 5 3"/></svg>` });
+    const info = document.createElement("div"); info.className = "rec-info";
+    info.innerHTML = `<p class="rec-title">${esc(u.title)}</p>${u.uploader ? `<p class="rec-username">${esc(u.uploader.username)}</p>` : ""}`;
+    card.append(thumb, info); list.appendChild(card);
+  });
+}
+
+// ─── CHANNEL PAGE ──────────────────────────────────────────────────────────
+async function renderChannelPage(userId) {
+  const el = document.getElementById("page-channel");
+  el.innerHTML = `<div class="wrap"><p style="color:#333;padding:40px 0;">Loading…</p></div>`;
+
+  let user, uploads;
+  try {
+    [user, { uploads }] = await Promise.all([
+      GET(`/api/users/${userId}`),
+      GET(`/api/uploads?user_id=${userId}&limit=100`),
+    ]);
+  } catch { el.innerHTML = `<div class="wrap"><p class="empty">Channel not found.</p></div>`; return; }
+
+  const badge = getBadge(user.username, user.watcher_count, user.watcher_override);
+  const isOwn = currentUser?.id === userId;
+
+  let followBtn = "";
+  if (currentUser && !isOwn) {
+    followBtn = `<button class="btn" id="followBtn">Watch</button>`;
+  }
+
+  const avEl = user.profile_pic
+    ? `<img src="${avatarUrl(user.profile_pic)}" class="chan-avatar" alt="">`
+    : `<div class="chan-avatar-ph">?</div>`;
+
+  el.innerHTML = `<div class="wrap">
+    <div class="channel-header">
+      ${avEl}
+      <div class="chan-info">
+        <div class="chan-name-row">
+          <h1 class="chan-name">${esc(user.username)}</h1>
+          ${badge ? `<img src="${badge.img}" alt="${badge.alt}" class="badge-img" style="width:22px;height:22px;">` : ""}
+        </div>
+        ${user.description ? `<p class="chan-desc">${esc(user.description)}</p>` : ""}
+        <div class="chan-bottom">
+          <div class="chan-stats">
+            <div class="stat"><span class="stat-num">${formatNum(user.total_views)}</span><span class="stat-lbl">Total views</span></div>
+            <div class="stat"><span class="stat-num">${user.upload_count}</span><span class="stat-lbl">Uploads</span></div>
+          </div>
+          <div class="chan-watch-wrap">
+            ${followBtn}
+            <span class="watcher-count" id="watcherCount">${formatNum(user.watcher_count)} watching</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="section"><h2 class="section-heading">Uploads</h2><div id="chanGrid" class="grid"></div></div>
+  </div>`;
+
+  const grid = document.getElementById("chanGrid");
+  if (!uploads.length) { grid.innerHTML = `<p class="empty">No uploads yet.</p>`; }
+  else uploads.forEach(u => grid.appendChild(makeCard(u)));
+
+  if (currentUser && !isOwn) {
+    const { following } = await GET(`/api/users/${userId}/watching`);
+    const btn = document.getElementById("followBtn");
+    updateFollowBtn(btn, following);
+    btn.onclick = async () => {
+      btn.disabled = true;
+      const r = await POST(`/api/users/${userId}/watch`);
+      updateFollowBtn(btn, r.following);
+      const newUser = await GET(`/api/users/${userId}`);
+      document.getElementById("watcherCount").textContent = formatNum(newUser.watcher_count) + " watching";
+      btn.disabled = false;
+    };
+  }
+}
+
+function updateFollowBtn(btn, following) {
+  btn.textContent = following ? "Watching" : "Watch";
+  btn.classList.toggle("btn-active", following);
+}
+
+// ─── AUTH PAGE ─────────────────────────────────────────────────────────────
+function renderAuth() {
+  const el = document.getElementById("page-auth");
+  let mode = "login";
+
+  function render() {
+    el.innerHTML = `<div class="auth-wrap">
+      <h1>NightClips</h1>
+      <p class="auth-sub">${mode === "login" ? "Welcome back" : "Create an account"}</p>
+      <input id="authUser" type="text" placeholder="Username" autocomplete="username">
+      <input id="authPass" type="password" placeholder="Password" autocomplete="${mode==="login"?"current-password":"new-password"}">
+      <button class="btn btn-primary" id="authSubmit">${mode === "login" ? "Log in" : "Create account"}</button>
+      <p class="auth-err" id="authErr"></p>
+      <p class="auth-switch">
+        ${mode === "login" ? "No account? " : "Already have one? "}
+        <span onclick="toggleMode()">${mode === "login" ? "Sign up" : "Log in"}</span>
+      </p>
+    </div>`;
+
+    document.getElementById("authSubmit").onclick = doAuth;
+    document.getElementById("authPass").addEventListener("keydown", e => { if (e.key === "Enter") doAuth(); });
+  }
+
+  window.toggleMode = () => { mode = mode === "login" ? "signup" : "login"; render(); };
+
+  async function doAuth() {
+    const username = document.getElementById("authUser").value.trim();
+    const password = document.getElementById("authPass").value;
+    const errEl    = document.getElementById("authErr");
+    const btn      = document.getElementById("authSubmit");
+    errEl.textContent = ""; btn.disabled = true; btn.textContent = "…";
+    try {
+      const endpoint = mode === "login" ? "/api/login" : "/api/signup";
+      currentUser = await POST(endpoint, { username, password });
+      renderNav();
+      navigate("/");
+    } catch(e) {
+      errEl.textContent = e.message;
+      btn.disabled = false; btn.textContent = mode === "login" ? "Log in" : "Create account";
+    }
+  }
+
+  render();
+}
+
+// ─── DASHBOARD ─────────────────────────────────────────────────────────────
+function renderDashboard() {
+  if (!currentUser) { navigate("/auth"); return; }
+  const el = document.getElementById("page-dashboard");
+  el.innerHTML = `<div class="wrap">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tab-library"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11H5M19 6H5M19 16H5"/></svg> <span>Library</span></button>
+      <button class="tab-btn" data-tab="tab-upload"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg> <span>Upload</span></button>
+      <button class="tab-btn" data-tab="tab-profile"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> <span>Profile</span></button>
+    </div>
+    <div id="tab-library" class="tab-content active"></div>
+    <div id="tab-upload"  class="tab-content"></div>
+    <div id="tab-profile" class="tab-content"></div>
+  </div>`;
+
+  el.querySelectorAll(".tab-btn").forEach(btn => {
+    btn.onclick = () => {
+      el.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      el.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+    };
+  });
+
+  loadLibrary();
+  renderUploadTab();
+  renderProfileTab();
+}
+
+async function loadLibrary() {
+  const tab = document.getElementById("tab-library");
+  if (!tab) return;
+  const { uploads } = await GET(`/api/uploads?user_id=${currentUser.id}&limit=100`);
+  tab.innerHTML = `<div class="grid" id="libraryGrid"></div>`;
+  const grid = document.getElementById("libraryGrid");
+  if (!uploads.length) { grid.innerHTML = `<p class="empty">No uploads yet.</p>`; return; }
+  uploads.forEach(u => grid.appendChild(makeCard(u)));
+}
+
+function renderUploadTab() {
+  const tab = document.getElementById("tab-upload");
+  let uploadType = "video";
+  tab.innerHTML = `
+    <div class="upload-card">
+      <div class="input-group"><label class="input-label">Title</label><input class="input-field" id="upTitle" placeholder="Give your upload a title"></div>
+      <div class="input-group"><label class="input-label">Description</label><textarea class="input-field" id="upDesc" placeholder="Describe your upload…" rows="3"></textarea></div>
+      <div class="type-toggle">
+        <button class="type-btn active" id="typeVideo">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="M17 10l5-3v10l-5-3"/></svg> Video
+        </button>
+        <button class="type-btn" id="typeImage">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> Image
+        </button>
+      </div>
+      <input type="file" id="upFile" accept="video/*" hidden>
+      <div class="file-row"><button class="btn" id="chooseFile"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 10l-4 4L7 10"/><path d="M12 14V3"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg> <span id="chooseLabel">Choose Video</span></button><span class="file-name" id="fileName">No file selected</span></div>
+      <input type="file" id="upThumb" accept="image/*" hidden>
+      <div class="file-row" id="thumbRow"><button class="btn" id="chooseThumb"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/></svg> Thumbnail (optional)</button><span class="file-name" id="thumbName">No thumbnail</span></div>
+      <button class="btn btn-primary" id="upBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 15V3m0 0l-4 4m4-4l4 4"/><rect x="3" y="17" width="18" height="4" rx="1"/></svg> Upload</button>
+      <div class="upload-progress"><div class="upload-bar" id="upBar"></div></div>
+      <p class="msg" id="upMsg"></p>
+    </div>`;
+
+  document.getElementById("chooseFile").onclick  = () => document.getElementById("upFile").click();
+  document.getElementById("chooseThumb").onclick = () => document.getElementById("upThumb").click();
+  document.getElementById("upFile").onchange = e => {
+    document.getElementById("fileName").textContent = e.target.files[0]?.name || "No file selected";
+  };
+  document.getElementById("upThumb").onchange = e => {
+    document.getElementById("thumbName").textContent = e.target.files[0]?.name || "No thumbnail";
+  };
+
+  document.getElementById("typeVideo").onclick = () => {
+    uploadType = "video";
+    document.getElementById("typeVideo").classList.add("active");
+    document.getElementById("typeImage").classList.remove("active");
+    document.getElementById("upFile").accept = "video/*";
+    document.getElementById("chooseLabel").textContent = "Choose Video";
+    document.getElementById("thumbRow").style.display = "flex";
+  };
+  document.getElementById("typeImage").onclick = () => {
+    uploadType = "image";
+    document.getElementById("typeImage").classList.add("active");
+    document.getElementById("typeVideo").classList.remove("active");
+    document.getElementById("upFile").accept = "image/*";
+    document.getElementById("chooseLabel").textContent = "Choose Image";
+    document.getElementById("thumbRow").style.display = "none";
+  };
+
+  document.getElementById("upBtn").onclick = async () => {
+    const title = document.getElementById("upTitle").value.trim();
+    const desc  = document.getElementById("upDesc").value.trim();
+    const file  = document.getElementById("upFile").files[0];
+    const thumb = document.getElementById("upThumb").files[0];
+    const msg   = document.getElementById("upMsg");
+    const bar   = document.getElementById("upBar");
+    const btn   = document.getElementById("upBtn");
+
+    if (!title) { msg.textContent = "Title is required"; msg.className = "msg msg-err"; return; }
+    if (!file)  { msg.textContent = "No file selected";  msg.className = "msg msg-err"; return; }
+
+    msg.textContent = "Uploading…"; msg.className = "msg";
+    btn.disabled = true;
+    let prog = 0;
+    const interval = setInterval(() => { if (prog < 85) { prog += 3; bar.style.width = prog + "%"; } }, 150);
+
+    const form = new FormData();
+    form.append("file", file);
+    if (thumb) form.append("thumbnail", thumb);
+    form.append("title", title);
+    form.append("description", desc);
+
+    try {
+      await POST("/api/uploads", form, true);
+      clearInterval(interval); bar.style.width = "100%";
+      msg.textContent = "Uploaded!"; msg.className = "msg msg-ok";
+      document.getElementById("upTitle").value = "";
+      document.getElementById("upDesc").value  = "";
+      document.getElementById("upFile").value  = "";
+      document.getElementById("upThumb").value = "";
+      document.getElementById("fileName").textContent = "No file selected";
+      document.getElementById("thumbName").textContent = "No thumbnail";
+      setTimeout(() => { bar.style.width = "0%"; }, 1000);
+      loadLibrary();
+    } catch(e) {
+      clearInterval(interval); bar.style.width = "0%";
+      msg.textContent = e.message || "Upload failed"; msg.className = "msg msg-err";
+    }
+    btn.disabled = false;
+  };
+}
+
+async function renderProfileTab() {
+  const tab = document.getElementById("tab-profile");
+  const user = await GET("/api/me");
+
+  const avEl = user.profile_pic
+    ? `<img src="${avatarUrl(user.profile_pic)}" class="profile-avatar" id="profileAvEl" alt="">`
+    : `<div class="profile-avatar-ph" id="profileAvEl">${user.username[0].toUpperCase()}</div>`;
+
+  tab.innerHTML = `
+    <div class="profile-card">
+      <div class="profile-avatar-wrap">${avEl}</div>
+      <div class="input-group"><label class="input-label">Username</label><input class="input-field" id="profUser" value="${esc(user.username)}"></div>
+      <div class="input-group"><label class="input-label">Description</label><textarea class="input-field" id="profDesc" rows="3">${esc(user.description||"")}</textarea></div>
+      <div class="input-group">
+        <label class="input-label">Profile picture</label>
+        <input type="file" id="profPic" accept="image/*" hidden>
+        <div class="file-row"><button class="btn" id="choosePic">Choose picture</button><span class="file-name" id="picName">No picture selected</span></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-primary" id="saveProfileBtn">Save changes</button>
+        <button class="btn" onclick="navigate('/channel?id=${currentUser.id}')">View my channel</button>
+      </div>
+      <p class="msg" id="profMsg"></p>
+      <div class="danger-zone">
+        <p class="danger-label">Account</p>
+        <button class="btn btn-danger" id="logoutBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg> Log out</button>
+        <button class="btn btn-danger" id="delAccBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg> Delete account</button>
+      </div>
+    </div>`;
+
+  document.getElementById("choosePic").onclick = () => document.getElementById("profPic").click();
+  document.getElementById("profPic").onchange  = e => {
+    document.getElementById("picName").textContent = e.target.files[0]?.name || "No picture selected";
+  };
+
+  document.getElementById("saveProfileBtn").onclick = async () => {
+    const btn  = document.getElementById("saveProfileBtn");
+    const msg  = document.getElementById("profMsg");
+    const form = new FormData();
+    form.append("username",    document.getElementById("profUser").value.trim());
+    form.append("description", document.getElementById("profDesc").value.trim());
+    const pic = document.getElementById("profPic").files[0];
+    if (pic) form.append("profile_pic", pic);
+    btn.disabled = true; btn.textContent = "Saving…";
+    try {
+      currentUser = await PATCH("/api/me", form, true);
+      renderNav();
+      msg.textContent = "Saved!"; msg.className = "msg msg-ok";
+      renderProfileTab();
+    } catch(e) {
+      msg.textContent = e.message; msg.className = "msg msg-err";
+    }
+    btn.disabled = false; btn.textContent = "Save changes";
+  };
+
+  document.getElementById("logoutBtn").onclick = async () => {
+    await POST("/api/logout");
+    currentUser = null; renderNav(); navigate("/");
+  };
+
+  document.getElementById("delAccBtn").onclick = () => {
+    document.getElementById("deleteModal").classList.add("open");
+    document.getElementById("confirmDeleteBtn").onclick = async () => {
+      await DEL("/api/me");
+      currentUser = null; renderNav(); closeModal(); navigate("/");
+    };
+  };
+}
+
+function closeModal() { document.getElementById("deleteModal").classList.remove("open"); }
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+(async () => {
+  try { currentUser = await GET("/api/me"); } catch {}
+  renderNav();
+  navigate(location.pathname + location.search, false);
+})();
+</script>
+</body>
+</html>
